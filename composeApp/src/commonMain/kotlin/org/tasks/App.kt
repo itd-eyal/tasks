@@ -3262,6 +3262,8 @@ private fun SnoozeRequests() {
  * duplicates. An existing entry is moved to the top instead, which keeps its state intact.
  */
 private fun MutableList<NavKey>.push(key: NavKey) {
+    // FORK: pricing and restore-purchase screens are removed; never navigate to them
+    if (key is PricingDestination || key is RestorePurchasesDestination) return
     if (lastOrNull() == key) return
     Snapshot.withMutableSnapshot {
         remove(key)

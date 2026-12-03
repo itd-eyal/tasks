@@ -8,6 +8,7 @@ import com.todoroo.astrid.alarms.AlarmService
 import com.todoroo.astrid.service.CommonUpgrades
 import java.io.File
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.singleOf
@@ -33,7 +34,6 @@ import org.tasks.billing.BillingProvider
 import org.tasks.billing.EntitlementSubscriptionProvider
 import org.tasks.billing.PurchaseEntitlement
 import org.tasks.billing.SubscriptionProvider
-import org.tasks.billing.debugProFlow
 import org.tasks.caldav.FileStorage
 import org.tasks.caldav.VtodoCache
 import org.tasks.compose.accounts.Platform as AccountPlatform
@@ -181,7 +181,7 @@ actual fun platformModule(): Module = module {
             versionCode = JvmBuildConfig.VERSION_CODE,
             billingProvider = BillingProvider.STRIPE,
             supportsPlayLinkRestore = true,
-            googleTasksRequiresPro = true,
+            googleTasksRequiresPro = false,
             supportsCaldav = true,
             supportsEteSync = true,
             supportsGoogleTasks = true,
@@ -370,14 +370,15 @@ actual fun platformModule(): Module = module {
             scope = get(),
             json = get(),
             syncAdapters = { get() },
-        ).also { it.initialize() }
+        ) // FORK: startup entitlement check (it.initialize()) disabled
     }
     single<SubscriptionProvider> {
         EntitlementSubscriptionProvider(
             entitlement = get(),
-            debugPro = get<TasksPreferences>().debugProFlow,
-            googleTasksRequiresPro = true,
-            verifyBeforeSync = true,
+            // FORK (testing): always treat the user as subscribed
+            debugPro = flowOf(true),
+            googleTasksRequiresPro = false,
+            verifyBeforeSync = false,
         )
     }
     single { SseTokenProvider(get()) } bind FcmTokenProvider::class

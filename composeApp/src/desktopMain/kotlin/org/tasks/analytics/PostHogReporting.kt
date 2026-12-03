@@ -20,14 +20,9 @@ class PostHogReporting(
     private val logger = Logger.withTag("PostHogReporting")
     private val exceptionThrottle = ExceptionThrottle()
 
-    private val enabled: Boolean = apiKey.isNotBlank() && runBlocking {
-        val prefs = tasksPreferences.snapshot()
-        if (!prefs.get(TasksPreferences.collectStatistics, true)) {
-            return@runBlocking false
-        }
-        setup(apiKey, dataDir, anonymousId())
-        true
-    }
+    // FORK: analytics permanently disabled; PostHog is never set up and nothing is sent
+    @Suppress("unused", "UNUSED_PARAMETER")
+    private val enabled: Boolean = false
 
     private suspend fun anonymousId(): UUID {
         val fallback = UUID.randomUUID()

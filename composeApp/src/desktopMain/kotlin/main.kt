@@ -360,7 +360,7 @@ fun main() {
                     AnalyticsEvents.PARAM_FROM_BACKGROUND to false,
                 )
                 upgradeState.awaitReady("Desktop startup")
-                sseClient.start()
+                // FORK: SSE live-sync connection to tasks.org disabled
                 refreshScheduler.start(lifecycleScope, Dispatchers.Default)
                 if (platformConfig.supportsNotifications) {
                     notificationScheduler.start(lifecycleScope, Dispatchers.Default) {
@@ -402,7 +402,6 @@ fun main() {
                                 AnalyticsEvents.APP_OPENED,
                                 AnalyticsEvents.PARAM_FROM_BACKGROUND to true,
                             )
-                            sseClient.reconnect()
                             refreshScheduler.signal()
                             notificationScheduler.signal()
                             lifecycleScope.launch {
