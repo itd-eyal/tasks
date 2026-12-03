@@ -152,7 +152,8 @@ fun main() {
     }
     startIpcServer()
     org.tasks.caldav.CaldavClient.registerFactories()
-    Logger.setMinSeverity(if (TasksBuildConfig.DEBUG) Severity.Verbose else Severity.Debug)
+    // FORK: log Info and above only (was Verbose/Debug)
+    Logger.setMinSeverity(Severity.Info)
     val fileLogWriter = FileLogWriter(logDir)
     Logger.setLogWriters(
         buildList {
